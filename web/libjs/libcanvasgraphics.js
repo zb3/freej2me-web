@@ -304,7 +304,8 @@ const CanvasGraphics = ({
 
     if (clipX !== 0 || clipY !== 0 || clipWidth !== ctx.canvas.width || clipHeight !== ctx.canvas.height) {
       ctx.beginPath();
-      ctx.rect(clipX, clipY, clipWidth, clipHeight);
+      // MIDP treats non-positive clip dimensions as an empty region.
+      ctx.rect(clipX, clipY, Math.max(0, clipWidth), Math.max(0, clipHeight));
       ctx.clip();
     }
 
