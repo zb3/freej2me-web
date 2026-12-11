@@ -334,12 +334,16 @@ const CanvasGraphics = ({
   },
 
   async Java_pl_zb3_freej2me_bridge_graphics_CanvasGraphics_drawArc(lib, ctx, x, y, width, height, start, arc) {
+    // MIDP treats negative arc dimensions as a no-op
+    if (width < 0 || height < 0) return;
     ctx.beginPath();
     ctx.ellipse(x+width/2+0.5, y+height/2+0.5, width/2, height/2, 0, -start*Math.PI/180, -start*Math.PI/180-arc*Math.PI/180, arc > 0);
     ctx.stroke();
   },
 
   async Java_pl_zb3_freej2me_bridge_graphics_CanvasGraphics_fillArc(lib, ctx, x, y, width, height, start, arc) {
+    // MIDP treats non-positive fill dimensions as a no-op
+    if (width <= 0 || height <= 0) return;
     ctx.beginPath();
     ctx.moveTo(x+width/2, y+height/2);
     ctx.ellipse(x+width/2, y+height/2, width/2, height/2, 0, -start*Math.PI/180, -start*Math.PI/180-arc*Math.PI/180, arc > 0);
