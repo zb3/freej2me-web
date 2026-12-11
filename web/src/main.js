@@ -63,6 +63,15 @@ function autoscale() {
     display.style.zoom = scale;
 }
 
+function pointerCoordinates(e) {
+    const p = e.changedTouches ? e.changedTouches[0] : e;
+    const r = display.getBoundingClientRect();
+    return {
+        x: Math.floor((p.clientX - r.left) * display.width / r.width),
+        y: Math.floor((p.clientY - r.top) * display.height / r.height)
+    };
+}
+
 function setListeners() {
     let mouseDown = false;
     let noMouse = false;
@@ -110,8 +119,7 @@ function setListeners() {
 
         evtQueue.queueEvent({
             kind: 'pointerpressed',
-            x: e.offsetX / display.currentCSSZoom | 0,
-            y: e.offsetY / display.currentCSSZoom | 0,
+            ...pointerCoordinates(e),
         });
 
         mouseDown = true;
@@ -125,8 +133,7 @@ function setListeners() {
 
         evtQueue.queueEvent({
             kind: 'pointerdragged',
-            x: e.offsetX / display.currentCSSZoom | 0,
-            y: e.offsetY / display.currentCSSZoom | 0,
+            ...pointerCoordinates(e),
         });
 
         e.preventDefault();
@@ -140,8 +147,7 @@ function setListeners() {
 
         evtQueue.queueEvent({
             kind: 'pointerreleased',
-            x: (e.pageX - display.offsetLeft) / display.currentCSSZoom | 0,
-            y: (e.pageY - display.offsetTop) / display.currentCSSZoom | 0,
+            ...pointerCoordinates(e),
         });
 
         e.preventDefault();
@@ -154,8 +160,7 @@ function setListeners() {
 
         evtQueue.queueEvent({
             kind: 'pointerpressed',
-            x: (e.changedTouches[0].pageX - display.offsetLeft) / display.currentCSSZoom | 0,
-            y: (e.changedTouches[0].pageY - display.offsetTop) / display.currentCSSZoom | 0,
+            ...pointerCoordinates(e),
         });
 
         e.preventDefault();
@@ -166,8 +171,7 @@ function setListeners() {
 
         evtQueue.queueEvent({
             kind: 'pointerdragged',
-            x: (e.changedTouches[0].pageX - display.offsetLeft) / display.currentCSSZoom | 0,
-            y: (e.changedTouches[0].pageY - display.offsetTop) / display.currentCSSZoom | 0,
+            ...pointerCoordinates(e),
         });
 
         e.preventDefault();
@@ -178,8 +182,7 @@ function setListeners() {
 
         evtQueue.queueEvent({
             kind: 'pointerreleased',
-            x: (e.changedTouches[0].pageX - display.offsetLeft) / display.currentCSSZoom | 0,
-            y: (e.changedTouches[0].pageY - display.offsetTop) / display.currentCSSZoom | 0,
+            ...pointerCoordinates(e),
         });
 
         e.preventDefault();
