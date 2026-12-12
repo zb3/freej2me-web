@@ -93,6 +93,7 @@ public class ConfigScreen {
                 put("compat", new Item[] {
                         new Item("forceFullscreen", "Force fullscreen canvas"),
                         new Item("queuedPaint", "Queue repaint calls"),
+                        new Item("yieldAsSleep", "Sleep on thread yield"),
                         new Item("dgFormat", "DG native format") });
 
                 put("compat/dgFormat", new Item[] {
@@ -385,6 +386,7 @@ public class ConfigScreen {
                         currentItem = findItemIndex(menuMap.get(currentMenu),
                             config.appSettings.getOrDefault(activeItem.id, "4444"));
                         break;
+                    case "yieldAsSleep":
                     case "queuedPaint":
                         currentMenu = "restart";
                         currentItem = 0;
