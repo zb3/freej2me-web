@@ -388,6 +388,7 @@ async function setupAddManageGame(app, isAdding) {
     document.querySelector('input[name="forceFullscreen"]').checked = app.settings.forceFullscreen === "on";
     document.querySelector('input[name="textureDisableFilter"]').checked = app.settings.textureDisableFilter === "on";
     document.querySelector('input[name="queuedPaint"]').checked = app.settings.queuedPaint === "on";
+    document.querySelector('input[name="yieldAsSleep"]').checked = app.settings.yieldAsSleep === "on";
 
     const appPropsTextarea = document.getElementById("editAppProps");
     appPropsTextarea.value = Object.entries(app.appProperties || {})
@@ -487,6 +488,7 @@ function readUI(targetGameObj) {
     targetGameObj.settings.forceFullscreen = document.querySelector('input[name="forceFullscreen"]').checked ? "on" : "off";
     targetGameObj.settings.textureDisableFilter = document.querySelector('input[name="textureDisableFilter"]').checked ? "on" : "off";
     targetGameObj.settings.queuedPaint = document.querySelector('input[name="queuedPaint"]').checked ? "on" : "off";
+    targetGameObj.settings.yieldAsSleep = document.querySelector('input[name="yieldAsSleep"]').checked ? "on" : "off";
 
     readToKv(document.getElementById("editAppProps").value, targetGameObj.appProperties);
     readToKv(document.getElementById("editSysProps").value, targetGameObj.systemProperties);

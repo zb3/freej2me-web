@@ -90,6 +90,7 @@ public class FreeJ2ME {
 
 		config = new Config();
 		config.init(appDataPath);
+		loader.setYieldAsSleep("on".equals(config.appSettings.get("yieldAsSleep")));
 
 		// override manifest
 		loader.setProperties(config.appProperties);

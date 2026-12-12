@@ -62,6 +62,7 @@ public class MIDletLoader extends URLClassLoader {
 	private Class<?> mainClass;
 	private MIDlet mainInst;
 	private File jarFile;
+	private boolean yieldAsSleep;
 
 	private MainClassFinder mainClassFinder = new MainClassFinder();
 
@@ -501,6 +502,19 @@ public class MIDletLoader extends URLClassLoader {
 	 * **************************************************************
 	 */
 
+	public void setYieldAsSleep(boolean enabled) {
+		yieldAsSleep = enabled;
+	}
+
+	public static void yieldAsSleep() {
+		try {
+			Thread.sleep(1);
+		} catch (InterruptedException e) {
+			// Preserve interrupt status
+			Thread.currentThread().interrupt();
+		}
+	}
+
 	private byte[] instrument(InputStream stream) throws Exception {
 		ClassReader reader = new ClassReader(stream);
 		ClassWriter writer = new ClassWriter(0);
@@ -536,6 +550,9 @@ public class MIDletLoader extends URLClassLoader {
 				} else if (opcode == INVOKESTATIC && name.equals("setListener")
 						&& owner.equals("com/siemens/mp/io/Connection")) {
 					mv.visitMethodInsn(opcode, owner, "setListenerCompat", desc);
+				} else if (yieldAsSleep && opcode == INVOKESTATIC && owner.equals("java/lang/Thread")
+						&& name.equals("yield") && desc.equals("()V")) {
+					mv.visitMethodInsn(INVOKESTATIC, "org/recompile/mobile/MIDletLoader", "yieldAsSleep", "()V");
 				} else {
 					mv.visitMethodInsn(opcode, owner, name, desc);
 				}
