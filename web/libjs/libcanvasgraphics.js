@@ -142,6 +142,59 @@ function castToInt8(uint8) {
 }
 
 
+// Trim unreachable entries in oversized indexed PNG palettes before decoding
+function pngCRC32(bytes) {
+  let crc = -1;
+  for (const byte of bytes) {
+    crc ^= byte;
+    for (let i = 0; i < 8; i++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+  }
+  return (crc ^ -1) >>> 0;
+}
+
+function pngBlobParts(input) {
+  const bytes = new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (bytes.length < 45 || view.getUint32(0) !== 0x89504e47 || view.getUint32(4) !== 0x0d0a1a0a ||
+      view.getUint32(8) !== 13 || view.getUint32(12) !== 0x49484452 || bytes[25] !== 3 ||
+      ![1, 2, 4].includes(bytes[24])) return [input];
+
+  const max = 1 << bytes[24], parts = [bytes.subarray(0, 8)];
+  let palette = 0, transparency = false, idat = false;
+  for (let pos = 8; pos + 12 <= bytes.length;) {
+    const n = view.getUint32(pos), end = pos + n + 12;
+    if (end > bytes.length) return [input];
+    const type = String.fromCharCode(...bytes.subarray(pos + 4, pos + 8));
+    let size = n;
+    if (type === 'PLTE') {
+      if (palette || idat || n % 3 || n <= max * 3 || n > 768) return [input];
+      palette = n / 3;
+      size = max * 3;
+    } else if (type === 'tRNS') {
+      if (transparency || !palette || idat || n > palette) return [input];
+      transparency = true;
+      size = Math.min(n, max);
+    } else if (type === 'hIST') {
+      if (!palette || n !== palette * 2) return [input];
+      size = max * 2;
+    } else if (type === 'bKGD' && (n !== 1 || bytes[pos + 8] >= max)) return [input];
+    if (type === 'IDAT') idat = true;
+    // Leave unrelated corruption untouched; recalculate CRCs only for shortened chunks
+    if (view.getUint32(end - 4) !== pngCRC32(bytes.subarray(pos + 4, end - 4))) return [input];
+    if (size === n) parts.push(bytes.subarray(pos, end));
+    else {
+      const chunk = new Uint8Array(size + 12), out = new DataView(chunk.buffer);
+      out.setUint32(0, size);
+      chunk.set(bytes.subarray(pos + 4, pos + 8 + size), 4);
+      out.setUint32(size + 8, pngCRC32(chunk.subarray(4, size + 8)));
+      parts.push(chunk);
+    }
+    if (type === 'IEND') return n === 0 && end === bytes.length && palette && idat ? parts : [input];
+    pos = end;
+  }
+  return [input];
+}
+
 const CanvasImage = {
   async Java_pl_zb3_freej2me_bridge_graphics_CanvasImage_bitmapFromColor(lib, width, height, r, g, b, a) {
     ctx.canvas.width = width; ctx.canvas.height = height;
@@ -153,7 +206,7 @@ const CanvasImage = {
     return await createImageBitmap(ctx.canvas);
   },
   async Java_pl_zb3_freej2me_bridge_graphics_CanvasImage_bitmapFromBytes(lib, bytes, result) {
-    const blob = new Blob([bytes]);
+    const blob = new Blob(pngBlobParts(bytes));
 
     try {
       const bitmap = await createImageBitmap(blob);
