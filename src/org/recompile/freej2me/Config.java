@@ -44,6 +44,7 @@ public class Config {
 		DEFAULT_SETTINGS.put("dgFormat", "4444");
 		DEFAULT_SETTINGS.put("forceFullscreen", "off");
 		DEFAULT_SETTINGS.put("queuedPaint", "off");
+		DEFAULT_SETTINGS.put("yieldAsSleep", "off");
 		DEFAULT_SETTINGS.put("textureDisableFilter", "off");
     }
 
