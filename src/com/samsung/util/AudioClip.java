@@ -78,7 +78,7 @@ public class AudioClip {
 		if (type < 1 || type > 3) {
 			return "audio/midi";
 		}
-		return FORMATS[type];
+		return FORMATS[type - 1];
 	}
 
 	public static boolean isSupported() {
