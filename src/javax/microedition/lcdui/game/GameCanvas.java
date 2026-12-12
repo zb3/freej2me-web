@@ -60,7 +60,7 @@ public abstract class GameCanvas extends Canvas
 	{
 		// we paint this on the main canvas image so that when we repaint the main canvas
 		// it draws the "ready" image
-		height = Math.min(getHeight()-y, height-y);
+		height = Math.min(getHeight()-y, height);
 		gc.drawImagePart(canvasImage, x, y, width, height);
 
 		if (usePaintQueue) {
