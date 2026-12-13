@@ -27,14 +27,22 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends openjdk-8-jdk-headless ant
-          echo "JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64" >> "$GITHUB_ENV"
+          JAVA8_HOME=/usr/lib/jvm/java-8-openjdk-amd64
+          echo "JAVA_HOME=$JAVA8_HOME" >> "$GITHUB_ENV"
+          echo "$JAVA8_HOME/bin" >> "$GITHUB_PATH"
 
       - name: Verify JDK 8
         run: |
+          set -e
+          command -v java javac ant
           java -version
           javac -version
           java -version 2>&1 | grep -q 'version "1\.8' || {
-            echo "::error::Expected JDK 8, refusing to build with a newer JDK."
+            echo "::error::java is not JDK 8"
+            exit 1
+          }
+          javac -version 2>&1 | grep -q '^javac 1\.8' || {
+            echo "::error::javac is not JDK 8"
             exit 1
           }
 
