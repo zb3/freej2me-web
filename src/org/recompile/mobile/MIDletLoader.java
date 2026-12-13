@@ -422,7 +422,7 @@ public class MIDletLoader extends URLClassLoader {
 				name.startsWith("com.mascotcapsule") || name.startsWith("com.samsung") || name.startsWith("sun.") ||
 				name.startsWith("com.siemens") || name.startsWith("org.recompile") || name.startsWith("jdk.") ||
 				name.startsWith("com.vodafone.") || name.startsWith("com.jblend.") || name.startsWith("com.motorola.")
-				|| name.startsWith("com.sprintpcs.") || name.startsWith("org.")) {
+				|| name.startsWith("com.sprintpcs.") || name.startsWith("com.nttdocomo.device.gesturereader.") || name.startsWith("org.")) {
 			return loadClass(name, true);
 		}
 
