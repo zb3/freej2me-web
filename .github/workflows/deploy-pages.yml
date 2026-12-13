@@ -1,0 +1,67 @@
+name: Build and deploy to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Pinned on purpose: this image ships (and has apt packages for) OpenJDK 8.
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install JDK 8 and Ant
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends openjdk-8-jdk-headless ant
+          echo "JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64" >> "$GITHUB_ENV"
+
+      - name: Verify JDK 8
+        run: |
+          java -version
+          javac -version
+          java -version 2>&1 | grep -q 'version "1\.8' || {
+            echo "::error::Expected JDK 8, refusing to build with a newer JDK."
+            exit 1
+          }
+
+      - name: Build freej2me-web.jar
+        run: ant
+
+      - name: Assemble GitHub Pages site
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          cp index.html _site/
+          cp -r web _site/web
+          touch _site/.nojekyll
+          ls -la _site _site/web
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

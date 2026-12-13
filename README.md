@@ -78,7 +78,12 @@ docker run --rm -it -uzb3 -w /app -v`pwd`:/app freej2me-web-builder web/libmidi/
 ```
 
 ## Serving locally
-Thanks to CheerpJ requirements regarding requests with the `Range` header, this is.. not that obvious. In practice, if you just want to serve locally, this one-liner seems to work:
+After cloning the repository, build the java part or download it:
+```
+wget -O web/freej2me-web.jar https://zb3.me/freej2me-web/web/freej2me-web.jar
+```
+
+Then.. thanks to CheerpJ requirements regarding requests with the `Range` header, this is.. not that obvious. In practice, if you just want to serve locally, this one-liner seems to work:
 ```
 npx serve -u web
 ```
