@@ -220,7 +220,7 @@ public class FreeJ2ME {
 				int y = e.y;
 
 				if (rotateDisplay) {
-					x = e.y;
+					x = lcdWidth - 1 - e.y;
 					y = e.x;
 				}
 
@@ -232,7 +232,7 @@ public class FreeJ2ME {
 				int y = e.y;
 
 				if (rotateDisplay) {
-					x = e.y;
+					x = lcdWidth - 1 - e.y;
 					y = e.x;
 				}
 
@@ -245,7 +245,7 @@ public class FreeJ2ME {
 				int y = e.y;
 
 				if (rotateDisplay) {
-					x = e.y;
+					x = lcdWidth - 1 - e.y;
 					y = e.x;
 				}
 
